@@ -1,20 +1,13 @@
-import { debuglog, breakdownRoll } from "./utils.js";
-import {
-  MODULE_ID,
-  STEALTH_LABELS,
-  HIDDEN,
-  OBSERVED,
-  SUCCESS,
-} from "./const.js";
-import { findCompanionsOnCanvas, findPossibleTargets } from "./combat.js";
-import {
-  resolveStealthChecks,
-  prepareTargetList,
-} from "./observation-logic.js";
-import { renderTargetList } from "./render-status.js";
+import { debuglog, renderTemplateAndEnrich, getToken } from "./utils.js";
+import { MODULE_ID, STEALTH_LABELS, DOS, STEALTH } from "./const.js";
+import { renderTargetList, renderSummary } from "./render-status.js";
+import { prepareStealthChecks } from "./action.js";
+import { adaptStealthyToObservers } from "./effects.js";
+import { refreshEverybody } from "./socket.js";
 
 export function resolveDiversion(_origin, check) {
-  check.stealth = check.degreeOfSuccess >= SUCCESS ? HIDDEN : OBSERVED;
+  check.stealth =
+    check.degreeOfSuccess >= DOS.success ? STEALTH.hidden : STEALTH.observed;
   check.stealthLabel = STEALTH_LABELS[check.stealth];
 }
 
@@ -23,54 +16,109 @@ export async function prepareCreateADiversionData(
   userId,
   actingToken,
 ) {
-  debuglog("createADiversion triggered", {
+  const { allies, targetList } = prepareStealthChecks({
     message,
-    actingToken,
     userId,
-  });
-  const combat = game?.combat;
-  const { minionTokens, eidolonTokens } = findCompanionsOnCanvas();
-  const { them: targets, us } = findPossibleTargets({
-    encounter: combat,
-    origin: actingToken,
-    minionTokens,
-    eidolonTokens,
-  });
-  const roll = message.rolls?.[0];
-  const { rawRollDosDelta } = breakdownRoll(roll);
-
-  const origin = {
-    tokenDoc: actingToken?.document ?? actingToken,
-    roll,
-    skillResult: roll.total,
-    rawRollDosDelta,
-    baseCoverBonus: 0,
-  };
-  const checks = resolveStealthChecks({
-    origin,
-    targets,
+    actingToken,
     resolver: resolveDiversion,
-  }).sort((a, b) => b.dc - a.dc || a.name.localeCompare(b.name));
-  const targetList = prepareTargetList(checks);
-
+  });
   const update = {
     flags: {
       [MODULE_ID]: {
-        card: "create-a-diversion",
-        createADiversion: { targetList },
+        card: "createADiversion",
+        origin: actingToken.id,
+        createADiversion: {
+          targetList,
+          allies,
+          showApplyButton: true,
+        },
       },
     },
   };
   return message.update(update);
 }
 
-export async function renderCreateADiversionCard(_message, html, _data, flags) {
-  const context = { interactive: flags.showApplyButton };
-  const content = await renderTargetList(
-    flags.createADiversion?.targetList,
-    "seek summary",
-    context,
+async function applyDivertEffects(message, _event, flags) {
+  if (!game.user.isGM) return;
+  const divert = flags.createADiversion;
+  const detectors = Object.fromEntries(
+    divert.targetList
+      .filter((t) => t.stealth < STEALTH.hidden)
+      .map((t) => [
+        t.tokenId,
+        {
+          stealth: t.stealth,
+          signature: getToken(t.tokenId)?.actor?.signature,
+        },
+      ])
+      .concat(
+        divert.allies.map((id) => [
+          id,
+          {
+            stealth: STEALTH.observed,
+            signature: getToken(id)?.actor?.signature,
+          },
+        ]),
+      ),
   );
+  await adaptStealthyToObservers({
+    actor: message.token.actor,
+    baselineStealth: STEALTH.hidden,
+    detectors,
+  });
+  refreshEverybody();
+
+  divert.showApplyButton = false;
+  return message.update({ flags: { [MODULE_ID]: flags } });
+}
+
+export const divertDosStates = [DOS.failure, DOS.success];
+
+async function onDivertStatusClick(message, _event, flags, targetId) {
+  const targetList = flags[flags.card]?.targetList;
+  if (!targetList) return;
+  const target = targetList.find((t) => t.tokenId === targetId);
+  if (!target) return;
+  target.stealth = (target.stealth + 1) % 2;
+  target.stealthLabel = STEALTH_LABELS[target.stealth];
+  target.degreeOfSuccess = divertDosStates[target.stealth];
+  const update = {
+    flags: {
+      [MODULE_ID]: flags,
+    },
+  };
+  return message.update(update);
+}
+
+export async function renderCreateADiversionCard(message, html, _data, flags) {
+  if (!game.user.isGM) return null;
+  const divert = flags.createADiversion;
+  const targetList = divert.targetList;
+  if (!targetList?.length) return {};
+  const context = {
+    interactive: divert.showApplyButton,
+    avoiderId: message.token.id,
+    collapsed: false,
+    onStatusClick: onDivertStatusClick,
+    change: targetList.some((t) => t.stealth !== t.was),
+  };
+  const summary = await renderSummary(targetList, context);
+  let content = await renderTargetList(targetList, summary, context);
+  if (context.interactive) {
+    const clickId = foundry.utils.randomID();
+    (context["clickIds"] ??= {})[clickId] = applyDivertEffects;
+    const templateData = {
+      action: "createADiversion",
+      moduleId: MODULE_ID,
+      clickId,
+      label: `${MODULE_ID}.effects.${context.change ? "apply" : "noChange"}`,
+      ...(context.change ? { change: true } : {}),
+    };
+    content += await renderTemplateAndEnrich(
+      `modules/${MODULE_ID}/templates/button.hbs`,
+      templateData,
+    );
+  }
   html.insertAdjacentHTML("beforeend", content);
   return context;
 }

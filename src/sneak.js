@@ -64,7 +64,7 @@ function resolveSneak(origin, check) {
 }
 
 export async function prepareSneakData(message, userId, actingToken) {
-  const { allies, summary, targetList } = prepareStealthChecks({
+  const { allies, targetList } = prepareStealthChecks({
     message,
     userId,
     actingToken,
@@ -76,7 +76,6 @@ export async function prepareSneakData(message, userId, actingToken) {
         card: "sneak",
         origin: actingToken.id,
         sneak: {
-          summary,
           targetList,
           allies,
           showApplyButton: true,
@@ -130,12 +129,12 @@ async function onSneakStatusClick(message, _event, flags, targetId) {
   if (!target) return;
   target.stealth = (target.stealth + 1) % 3;
   target.stealthLabel = STEALTH_LABELS[target.stealth];
+  target.degreeOfSuccess = sneakDosStates[target.stealth];
   const update = {
     flags: {
       [MODULE_ID]: flags,
     },
   };
-  target.degreeOfSuccess = sneakDosStates[target.stealth];
   return message.update(update);
 }
 

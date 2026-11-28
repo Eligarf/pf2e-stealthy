@@ -4,7 +4,7 @@ import { renderAvoidanceCheckCard } from "./exploration-check.js";
 import { renderInitiativeCard } from "./render-status.js";
 import { renderSneakCard } from "./sneak.js";
 import { renderHideCard } from "./hide.js";
-// import { renderCreateADiversionCard } from "./create-a-diversion.js";
+import { renderCreateADiversionCard } from "./create-a-diversion.js";
 import { renderSeekCard } from "./seek.js";
 import { renderPointOutCard } from "./point-out.js";
 import { renderEditCard } from "./edit.js";
@@ -99,17 +99,17 @@ globalThis.Hooks.on("renderChatMessageHTML", async (message, html, data) => {
     case "edit":
       interactionContext = await renderEditCard(message, html, data, flags);
       break;
-    // case "create-a-diversion":
-    //   interactionContext = renderCreateADiversionCard(
-    //     message,
-    //     html,
-    //     data,
-    //     flags,
-    //   );
-    //   break;
+    case "createADiversion":
+      interactionContext = await renderCreateADiversionCard(
+        message,
+        html,
+        data,
+        flags,
+      );
+      break;
   }
 
-  let clickIds = interactionContext.clickIds ?? {};
+  let clickIds = interactionContext?.clickIds ?? {};
 
   if (flags.endStealth) {
     interactionContext = await renderActionCard(
@@ -119,10 +119,11 @@ globalThis.Hooks.on("renderChatMessageHTML", async (message, html, data) => {
       flags,
       interactionContext,
     );
-    clickIds = { ...clickIds, ...(interactionContext.clickIds ?? {}) };
+    clickIds = { ...clickIds, ...(interactionContext?.clickIds ?? {}) };
   }
 
   if (Object.keys(clickIds).length > 0) {
+    debuglog("register");
     html.addEventListener(
       "click",
       async (event) =>

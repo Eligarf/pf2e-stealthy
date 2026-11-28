@@ -3,7 +3,7 @@ import { debuglog, breakdownRoll, renderTemplateAndEnrich } from "./utils.js";
 import { prepareSeekData } from "./seek.js";
 import { prepareHideData } from "./hide.js";
 import { prepareSneakData } from "./sneak.js";
-// import { prepareCreateADiversionData } from "./create-a-diversion.js";
+import { prepareCreateADiversionData } from "./create-a-diversion.js";
 import { preparePointOutData } from "./point-out.js";
 import { findCompanionsOnCanvas, findPossibleTargets } from "./combat.js";
 import { resolveStealthChecks } from "./observation-logic.js";
@@ -130,16 +130,17 @@ Hooks.on("createChatMessage", async (message, _options, userId) => {
     if (rollOptions.includes("action:seek")) {
       action = -1;
       await prepareSeekData(message, userId, actingToken);
+    } else if (rollOptions.includes("action:create-a-diversion")) {
+      action = -1;
+      await prepareCreateADiversionData(message, userId, actingToken);
+    }
 
-      // Hide/Sneak/Step are okay actions under stealth
-    } else if (rollOptions.includes("action:hide")) {
+    // Hide/Sneak/Step are okay actions under stealth
+    else if (rollOptions.includes("action:hide")) {
       return prepareHideData(message, userId, actingToken);
     } else if (rollOptions.includes("action:sneak")) {
       return prepareSneakData(message, userId, actingToken);
     } else if (rollOptions.includes("action:step")) return;
-
-    // } else if (options.includes("action:create-a-diversion")) {
-    //   return prepareCreateADiversionData(message, userId, actingToken);
   }
 
   // Gotta try and find the point out action specifically

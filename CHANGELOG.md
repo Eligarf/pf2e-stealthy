@@ -1,5 +1,9 @@
 ## pending
 
+## 1.6.0
+
+- `Create a diversion` action now adds the stealth effect with appropriate exclusions based on results against individual DCs.
+
 ## 1.5.1
 
 - Separate cover icon from the general info icon in the various target lists for sneak/seek/etc.

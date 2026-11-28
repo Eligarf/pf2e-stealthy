@@ -101,12 +101,12 @@ async function onHideStatusClick(message, _event, flags, targetId) {
       ? Math.max(STEALTH.hidden, target.was)
       : STEALTH.observed;
   target.stealthLabel = STEALTH_LABELS[target.stealth];
+  target.degreeOfSuccess = hideDosStates[target.stealth];
   const update = {
     flags: {
       [MODULE_ID]: flags,
     },
   };
-  target.degreeOfSuccess = hideDosStates[target.stealth];
   return message.update(update);
 }
 
