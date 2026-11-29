@@ -17,6 +17,15 @@ import { refreshEverybody } from "./socket.js";
 
 function resolveHide(origin, check) {
   const stealth = getStealthinessTo(origin, check.tokenDoc.id);
+  if (
+    origin.tokenDoc.actor.items.some(
+      (i) => i.system.slug === SLUGS.legendarySneak,
+    )
+  ) {
+    (check.tooltips ??= []).push({
+      format: `${MODULE_ID}.sneak.legendarySneak`,
+    });
+  }
   check.was = stealth;
   if (check.degreeOfSuccess >= DOS.success) {
     if (stealth === STEALTH.undetected) {

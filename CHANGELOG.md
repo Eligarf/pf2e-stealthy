@@ -2,7 +2,9 @@
 
 ## 1.6.0
 
+- Fix the doubled chatlog header thing (the perils of testing a module in isolation).
 - `Create a diversion` action now adds the stealth effect with appropriate exclusions based on results against individual DCs.
+- `Legendary Sneak` supported
 
 ## 1.5.1
 
@@ -29,7 +31,7 @@
 
 ## 1.4.0
 
-- Did a rewrite of the vision hack to try and handle *Foil Senses* and sneaking vs precise/imprecise senses.
+- Did a rewrite of the vision hack to try and handle `Foil Senses` and sneaking vs precise/imprecise senses.
 - Invisibility counts as a prequisite for Sneaking (barring see-invisibility)
 - Added DC to label on chat card target numbers
 - Refresh clients when Stealthy effect badge is updated
@@ -38,12 +40,12 @@
 
 - Use calculateWallCover instead of calculateCover to keep wall and creature cover calculations separable.
 - Add info notification to GM when PF2e Stealthy's settings are configured to use PF2e Toolbelt's auto-cover and it is disabled in that module.
-- *Distracting Shadows* improved to use the size of the creatures providing lesser cover.
+- `Distracting Shadows` improved to use the size of the creatures providing lesser cover.
 
 ## 1.3.0
 
 - Add an opt-out setting to use PF2e Toolbelt's auto-cover to calculate cover bonuses between stealthy characters and possible observers when Stealthy chat cards are created. These are shown as tooltips on the cards and used for their degree-of-success calculations, but the GM is still free to alter any results before applying changes. PF2e Toolbelt version 3.60+ is required for this to function, and auto-cover needs to be enabled in that module.
-- *Distracting Shadows* feat is supported.
+- `Distracting Shadows` feat is supported.
 
 ## 1.2.4
 

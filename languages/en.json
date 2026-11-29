@@ -206,6 +206,7 @@
     "sneak": {
       "observed": "Prerequisite: hidden or undetected condition",
       "sneakAdept": "Sneak Adept",
+      "legendarySneak": "Legendary Sneak doesn't require cover or concealment",
       "seesInvisible": "Sees Invisible"
     },
     "seek": {

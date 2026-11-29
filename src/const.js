@@ -44,6 +44,7 @@ export const SLUGS = {
   deafened: "deafened",
   foilSenses: "foil-senses",
   incredibleScout: "incredible-scout",
+  legendarySneak: "legendary-sneak",
   perception: "perception",
   scout: "scout",
   scoutDedication: "scout-dedication",

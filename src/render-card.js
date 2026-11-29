@@ -144,7 +144,3 @@ globalThis.Hooks.on("renderChatMessageHTML", async (message, html, data) => {
     });
   });
 });
-
-Hooks.once("canvasReady", async () => {
-  ui.chat?.render();
-});

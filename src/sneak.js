@@ -12,18 +12,36 @@ import { prepareStealthChecks } from "./action.js";
 import { adaptStealthyToObservers, getStealthinessTo } from "./effects.js";
 import { refreshEverybody } from "./socket.js";
 
-export function resolveAvoidNotice(_origin, check) {
+export function resolveAvoidNotice(origin, check) {
   check.stealth =
     check.degreeOfSuccess >= DOS.success
       ? STEALTH.undetected
       : check.degreeOfSuccess > DOS.criticalFailure
         ? STEALTH.hidden
         : STEALTH.observed;
+  if (
+    origin.tokenDoc.actor.items.some(
+      (i) => i.system.slug === SLUGS.legendarySneak,
+    )
+  ) {
+    (check.tooltips ??= []).push({
+      format: `${MODULE_ID}.sneak.legendarySneak`,
+    });
+  }
   check.stealthLabel = STEALTH_LABELS[check.stealth];
 }
 
 function resolveSneak(origin, check) {
   let stealth = getStealthinessTo(origin, check.tokenDoc.id);
+  if (
+    origin.tokenDoc.actor.items.some(
+      (i) => i.system.slug === SLUGS.legendarySneak,
+    )
+  ) {
+    (check.tooltips ??= []).push({
+      format: `${MODULE_ID}.sneak.legendarySneak`,
+    });
+  }
   const invisible = origin.tokenDoc.actor.items.some(
     (i) => i.system.slug === "invisible",
   );
