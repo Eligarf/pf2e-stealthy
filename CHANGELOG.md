@@ -1,5 +1,10 @@
 ## pending
 
+## 1.6.1
+
+- Don't do anything in the vision hack if no tokens are selected
+- By RAW, make sure there is an actual d20 roll before applying the effects of `Sneak Adept`, as it only affects a rolled check result and not the fortune check result from `Assurance`. My rogue is sad.
+
 ## 1.6.0
 
 - Fix the doubled chatlog header thing (the perils of testing a module in isolation).

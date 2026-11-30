@@ -60,6 +60,7 @@ function resolveSneak(origin, check) {
     let dos = check.degreeOfSuccess;
     if (
       check.degreeOfSuccess === DOS.failure &&
+      origin.isRoll &&
       origin.tokenDoc.actor.items.some(
         (i) => i.system.slug === SLUGS.sneakAdept,
       )

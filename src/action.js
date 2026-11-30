@@ -36,9 +36,10 @@ export function prepareStealthChecks({ message, actingToken, resolver }) {
     eidolonTokens,
   });
   const roll = message.rolls?.[0];
-  const { rawRollDosDelta } = breakdownRoll(roll);
+  const { isRoll, rawRollDosDelta } = breakdownRoll(roll);
   const origin = {
     tokenDoc: actingToken?.document ?? actingToken,
+    isRoll,
     roll,
     skillResult: roll.total,
     rawRollDosDelta,

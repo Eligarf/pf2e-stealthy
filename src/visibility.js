@@ -252,8 +252,15 @@ function refreshTokenHook(token, options) {
     }
   }
 
-  // Leave things alone if this is an observing or ghosted token
-  if (token.id in observingTokenIds || token.document.hidden) {
+  // Leave things alone if:
+  // a) nobody is controlled,
+  // b) this is an observer,
+  // or c) this is a ghosted token
+  if (
+    !observingTokenIds.length ||
+    token.id in observingTokenIds ||
+    token.document.hidden
+  ) {
     return;
   }
 

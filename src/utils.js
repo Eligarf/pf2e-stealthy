@@ -24,9 +24,10 @@ export function warnlog(format, ...args) {
 
 export function breakdownRoll(roll) {
   const dice = roll?.dice;
-  const rawRoll = dice.length > 0 ? dice[0].total : Number(roll?.options?.dice);
+  const isRoll = dice.length > 0;
+  const rawRoll = isRoll > 0 ? dice[0].total : Number(roll?.options?.dice);
   const rawRollDosDelta = rawRoll === 1 ? -1 : rawRoll === 20 ? 1 : 0;
-  return { rawRoll, rawRollDosDelta };
+  return { isRoll, rawRoll, rawRollDosDelta };
 }
 
 export function clampDos(delta, rawRollDosDelta) {
