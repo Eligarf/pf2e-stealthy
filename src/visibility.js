@@ -192,7 +192,23 @@ function getDetectionAcuity(detector, target) {
 }
 
 const refreshObservers = foundry.utils.debounce(() => {
+  if (!canvas.ready) return;
+  if (canvas.activeLayer?.name !== "TokenLayer") return;
+
   const controlled = canvas.tokens?.controlled ?? [];
+  if (cachedSettings.alwaysSelected && !game.user.isGM && !controlled.length) {
+    const fallback =
+      game.user.character
+        ?.getActiveTokens(true)
+        ?.find((t) => !t.destroyed && t.isOwner) ??
+      canvas.tokens.ownedTokens.find((t) => !t.destroyed);
+
+    if (fallback?.scene) {
+      fallback.control({ releaseOthers: true });
+      return;
+    }
+  }
+
   observingTokenIds = controlled.reduce((acc, t) => {
     acc[t.id] = t;
     return acc;
@@ -210,6 +226,10 @@ const refreshObservers = foundry.utils.debounce(() => {
 
 function controlTokenHook(_token, _controlled) {
   refreshObservers();
+}
+
+function canvasTearDown(_canvas, _options) {
+  refreshObservers.cancel();
 }
 
 function refreshTokenHook(token, options) {
@@ -386,6 +406,11 @@ export function setupVisibilityHooks() {
       "preUpdateItem",
       preUpdateItemHook,
     );
+  if (!hooks?.canvasTearDown)
+    hooks.canvasTearDown = globalThis.Hooks.on(
+      "canvasTearDown",
+      canvasTearDown,
+    );
 }
 
 export function releaseVisibilityHooks() {
@@ -393,5 +418,6 @@ export function releaseVisibilityHooks() {
   globalThis.Hooks.off("refreshToken", refreshTokenHook);
   globalThis.Hooks.off("controlToken", controlTokenHook);
   globalThis.Hooks.off("preUpdateItem", preUpdateItemHook);
+  globalThis.Hooks.off("canvasTearDown", canvasTearDown);
   hooks = {};
 }

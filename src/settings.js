@@ -16,6 +16,7 @@ export const SETTINGS = {
   collapseTargetList: "collapseTargetList",
   visionHack: "visionHack",
   keepDeadOut: "keepDeadOut",
+  alwaysSelected: "alwaysSelected",
   vetCombatStart: "vetCombatStart",
   showInitiative: "showInitiative",
   useToolbeltCover: "useToolbeltCover",
@@ -39,6 +40,7 @@ export let cachedSettings = {
   collapseTargetList: false,
   visionHack: true,
   keepDeadOut: true,
+  alwaysSelected: false,
   vetCombatStart: false,
   showInitiative: true,
   useToolbeltCover: true,
@@ -117,6 +119,22 @@ export function setupSettings() {
   cachedSettings.keepDeadOut = game.settings.get(
     MODULE_ID,
     SETTINGS.keepDeadOut,
+  );
+
+  game.settings.register(MODULE_ID, SETTINGS.alwaysSelected, {
+    name: game.i18n.localize(`${MODULE_ID}.${SETTINGS.alwaysSelected}.name`),
+    hint: game.i18n.localize(`${MODULE_ID}.${SETTINGS.alwaysSelected}.hint`),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: cachedSettings.alwaysSelected,
+    onChange: (newValue) => {
+      cachedSettings.alwaysSelected = newValue;
+    },
+  });
+  cachedSettings.alwaysSelected = game.settings.get(
+    MODULE_ID,
+    SETTINGS.alwaysSelected,
   );
 
   game.settings.register(MODULE_ID, SETTINGS.vetCombatStart, {

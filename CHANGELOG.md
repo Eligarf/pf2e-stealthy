@@ -1,5 +1,9 @@
 ## pending
 
+## 1.7.0
+
+- Add an opt-in setting that prevents players from deselecting the last token they could control in a scene by finding a controllable token for that player, and if one is found, setting that as the controlled token for the player. This prevents both accidental deselection and intentional deselection as a way to gain meta-knowledge about the scene.
+
 ## 1.6.1
 
 - Don't do anything in the vision hack if no tokens are selected
