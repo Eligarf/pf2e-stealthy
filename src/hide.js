@@ -4,7 +4,7 @@ import {
   getToken,
   renderTemplateAndEnrich,
 } from "./utils.js";
-import { MODULE_ID, STEALTH_LABELS, STEALTH, DOS } from "./const.js";
+import { MODULE_ID, STEALTH_LABELS, STEALTH, DOS, SLUGS } from "./const.js";
 import { renderTargetList, renderSummary } from "./render-status.js";
 import { prepareStealthChecks } from "./action.js";
 import {

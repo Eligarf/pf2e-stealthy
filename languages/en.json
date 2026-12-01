@@ -44,8 +44,8 @@
       "hint": "If enabled, NPCs with the dead condition will not be added to the combat. This helps sometimes when restarting an encounter."
     },
     "alwaysSelected": {
-      "name": "Prevent player last token deselect",
-      "hint": "If enabled, Prevents players from deselecting the last token they could control in a scene by finding a controllable token for that player, and if one is found, setting that as the controlled token for the player. This prevents both accidental deselection and intentional deselection as a way to gain meta-knowledge about the scene."
+      "name": "Players always keep a token selected",
+      "hint": "If enabled, keeps at least one owned token selected (whenever possible) on a player client."
     },
     "vetCombatStart": {
       "name": "Use Stealthy Combat Start dialog",

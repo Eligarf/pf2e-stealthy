@@ -105,22 +105,6 @@ export function setupSettings() {
     SETTINGS.panZoomToCombat,
   );
 
-  game.settings.register(MODULE_ID, SETTINGS.keepDeadOut, {
-    name: game.i18n.localize(`${MODULE_ID}.${SETTINGS.keepDeadOut}.name`),
-    hint: game.i18n.localize(`${MODULE_ID}.${SETTINGS.keepDeadOut}.hint`),
-    scope: "world",
-    config: true,
-    type: Boolean,
-    default: cachedSettings.keepDeadOut,
-    onChange: (newValue) => {
-      cachedSettings.keepDeadOut = newValue;
-    },
-  });
-  cachedSettings.keepDeadOut = game.settings.get(
-    MODULE_ID,
-    SETTINGS.keepDeadOut,
-  );
-
   game.settings.register(MODULE_ID, SETTINGS.alwaysSelected, {
     name: game.i18n.localize(`${MODULE_ID}.${SETTINGS.alwaysSelected}.name`),
     hint: game.i18n.localize(`${MODULE_ID}.${SETTINGS.alwaysSelected}.hint`),
@@ -135,6 +119,22 @@ export function setupSettings() {
   cachedSettings.alwaysSelected = game.settings.get(
     MODULE_ID,
     SETTINGS.alwaysSelected,
+  );
+
+  game.settings.register(MODULE_ID, SETTINGS.keepDeadOut, {
+    name: game.i18n.localize(`${MODULE_ID}.${SETTINGS.keepDeadOut}.name`),
+    hint: game.i18n.localize(`${MODULE_ID}.${SETTINGS.keepDeadOut}.hint`),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: cachedSettings.keepDeadOut,
+    onChange: (newValue) => {
+      cachedSettings.keepDeadOut = newValue;
+    },
+  });
+  cachedSettings.keepDeadOut = game.settings.get(
+    MODULE_ID,
+    SETTINGS.keepDeadOut,
   );
 
   game.settings.register(MODULE_ID, SETTINGS.vetCombatStart, {

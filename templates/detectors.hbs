@@ -9,6 +9,8 @@
       data-origin="{{@root.originId}}"
       data-target="{{targetId}}"
     >
+      <span aria-hidden="true"></span>
+      <div class="{{@root.moduleId}}-name">{{to}}</div>
       <div
         class="{{@root.moduleId}}-result"
         {{#if clickId}}data-click-id="{{clickId}}"{{/if}}
@@ -16,7 +18,6 @@
       >
         <span>{{localize label}}</span>
       </div>
-      <div class="{{@root.moduleId}}-name">{{to}}</div>
     </div>
   {{/each}}
 </details>

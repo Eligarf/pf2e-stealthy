@@ -277,7 +277,7 @@ function refreshTokenHook(token, options) {
   // b) this is an observer,
   // or c) this is a ghosted token
   if (
-    !observingTokenIds.length ||
+    !Object.keys(observingTokenIds).length ||
     token.id in observingTokenIds ||
     token.document.hidden
   ) {

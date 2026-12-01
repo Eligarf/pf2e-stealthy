@@ -77,6 +77,7 @@ function resolveSneak(origin, check) {
           : STEALTH.observed;
   } else {
     check.stealth = STEALTH.observed;
+    check.degreeOfSuccess = DOS.criticalFailure;
     (check.tooltips ??= []).push({ format: `${MODULE_ID}.sneak.observed` });
   }
   check.stealthLabel = STEALTH_LABELS[check.stealth];
