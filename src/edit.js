@@ -42,14 +42,18 @@ export async function editStealth(actingToken) {
         actingToken.document || actingToken,
         target.document || target,
       );
-      return {
+      const status = {
         name: target.name,
         tokenId: target.id,
         stealth,
-        cover: cover,
         was: stealth,
         stealthLabel: STEALTH_LABELS[stealth],
       };
+      if (cover.bonus > 0) {
+        status.coverBonus = cover.bonus;
+        (status.coverTooltips ??= []).push(...cover.tooltips);
+      }
+      return status;
     })
     .sort((a, b) => a.name.localeCompare(b.name));
   const gmIds = game.users.filter((u) => u.isGM).map((u) => u.id);
@@ -172,13 +176,28 @@ export async function renderEditCard(_message, html, _data, flags) {
         label: LOCALIZATION_KEYS[target.stealthLabel],
       };
 
-      const tooltips = [...target.cover.tooltips, ...(target.tooltips || [])];
+      const tooltips = [...(target?.tooltips ?? [])];
       if (clickId) result.clickId = clickId;
       if (tooltips.length > 0) {
         result.tooltips = tooltips.map((t) =>
           localizeString(
             t.format,
             t.interpolations?.length > 0
+              ? Object.fromEntries(
+                  Object.entries(t.interpolations).map(([k, v]) => [
+                    k,
+                    game.i18n.localize(v),
+                  ]),
+                )
+              : {},
+          ),
+        );
+      }
+      if ((target.coverTooltips ?? []).length > 0) {
+        result.coverTooltips = target.coverTooltips.map((t) =>
+          localizeString(
+            t.format,
+            Object.keys(t.interpolations || {}).length > 0
               ? Object.fromEntries(
                   Object.entries(t.interpolations).map(([k, v]) => [
                     k,

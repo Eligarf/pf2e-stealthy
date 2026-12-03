@@ -1,5 +1,9 @@
 ## pending
 
+## 1.7.1
+
+- Fix formatting on Edit Stealth card.
+
 ## 1.7.0
 
 - Add an opt-in setting `Players always keep a token selected` that ensures players always have a token selected by automatically selecting an owned token (when possible) if that client has no tokens selected due to deselection/etc.

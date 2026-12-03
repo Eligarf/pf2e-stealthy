@@ -16,6 +16,17 @@
         data-target="{{targetId}}"
       {{/if}}
     >
+      {{#if coverTooltips}}
+        <i class="fa-regular fa-shield"
+          data-tooltip="<div>
+            {{#each coverTooltips}}
+              {{#unless @first}}<br>{{/unless}}{{this}}
+            {{/each}}
+          </div>"
+        ></i>
+      {{else}}
+        <span aria-hidden="true"></span>
+      {{/if}}
       <div class="{{@root.moduleId}}-name">{{vs}}</div>
       <div
         class="{{@root.moduleId}}-result"
@@ -23,17 +34,6 @@
         data-interactive="{{@root.interactive}}"
       >
         <span class="degree-of-success {{dos}}">{{localize label}}</span>
-      </div>
-      <div class="{{@root.moduleId}}-dc"
-        {{#if tooltips}}
-          data-tooltip="<div>
-            {{#each tooltips}}
-              {{#unless @first}}<br>{{/unless}}{{this}}
-            {{/each}}
-          </div>"
-        {{/if}}
-        >
-        {{#if tooltips}}<i class="fas fa-info-circle"></i>{{/if}}
       </div>
     </div>
   {{/each}}
