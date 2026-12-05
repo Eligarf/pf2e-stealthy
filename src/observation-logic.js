@@ -1,34 +1,5 @@
 import { clampDos, debuglog } from "./utils.js";
-import { MODULE_ID } from "./const.js";
-import { cachedSettings } from "./settings.js";
-
-function computeCreatureCover(origin, target) {
-  if (!cachedSettings.creatureCoverApi) return { bonus: 0, token: null };
-  const mode = game.toolbelt?.getToolSetting("autoCover", "creatureMode");
-  const sideScale = game.toolbelt?.getToolSetting("autoCover", "creatureSide");
-  const skipDead = game.toolbelt?.getToolSetting("autoCover", "creatureDead");
-  const skipProne = game.toolbelt?.getToolSetting("autoCover", "creatureProne");
-  const test = cachedSettings.creatureCoverApi(origin, target, {
-    context: {},
-    debug: false,
-    mode,
-    sideScale,
-    skipDead,
-    skipProne,
-  });
-  if (!test) return { bonus: 0, token: null };
-  const token = test.collisions?.token;
-  switch (test.level) {
-    case "lesser":
-      return { bonus: 1, token };
-    case "standard":
-      return { bonus: 2, token };
-    case "greater":
-      return { bonus: 4, token };
-    default:
-      return { bonus: 0, token };
-  }
-}
+import { computeCover } from "./cover.js";
 
 const SIZE_RANK = {
   tiny: 0,
@@ -39,57 +10,6 @@ const SIZE_RANK = {
   huge: 4,
   grg: 5,
 };
-
-export function computeCover(origin, target, base = 0) {
-  let bonus = base;
-  let tooltips = [];
-  if (!("x" in origin && "x" in target)) return { bonus, tooltips };
-  let creatureBonus = 0;
-  let creatureCover = null;
-  if (cachedSettings.wallCoverApi) {
-    const wallCover = cachedSettings.wallCoverApi(origin, target);
-    bonus = wallCover.bonus;
-    if (cachedSettings.creatureCoverApi) {
-      creatureCover = computeCreatureCover(origin, target);
-      creatureBonus = creatureCover.bonus;
-    }
-  }
-
-  if (bonus === 4 || creatureBonus === 4) {
-    bonus = 4;
-    tooltips.push({ format: `${MODULE_ID}.greaterCover` });
-  } else if (bonus === 2 || creatureBonus === 2) {
-    bonus = 2;
-    tooltips.push({
-      format: `${MODULE_ID}.standardCover`,
-    });
-  } else {
-    bonus = 0;
-    if (creatureBonus === 1) {
-      const found = origin.actor.items.some(
-        (i) => i.system.slug === "distracting-shadows",
-      );
-      if (found) {
-        const token = creatureCover.token;
-        if (token) {
-          const coverSize = token.actor?.system?.traits?.size?.value;
-          const originSize = origin.actor?.system?.traits?.size?.value;
-          if (SIZE_RANK[coverSize] > SIZE_RANK[originSize]) {
-            tooltips.push({
-              format: `${MODULE_ID}.distractingShadows.bigger`,
-            });
-          }
-        } else {
-          tooltips.push({
-            format: `${MODULE_ID}.distractingShadows.maybe`,
-          });
-        }
-      }
-    }
-  }
-
-  return { bonus, tooltips };
-}
 
 export function resolveStealthCheck({ origin, target, resolver }) {
   const check = {

@@ -6,6 +6,12 @@ import {
   refreshVisibilityCache,
 } from "./visibility.js";
 import { debuglog, refreshPerception } from "./utils.js";
+import {
+  toolbeltCreatureCoverApi,
+  toolbeltWallCoverApi,
+  autoCoverWallCoverApi,
+  autoCoverCreatureCoverApi,
+} from "./cover.js";
 
 export const SETTINGS = {
   // General settings
@@ -20,6 +26,7 @@ export const SETTINGS = {
   vetCombatStart: "vetCombatStart",
   showInitiative: "showInitiative",
   useToolbeltCover: "useToolbeltCover",
+  coverProvider: "coverProvider",
   undetectedColor: "undetectedColor",
   tickerLineColor: "tickerLineColor",
   tickerSegmentColor: "tickerSegmentColor",
@@ -44,6 +51,7 @@ export let cachedSettings = {
   vetCombatStart: false,
   showInitiative: true,
   useToolbeltCover: true,
+  coverProvider: "disabled",
   undetectedColor: "#80ffff",
   tickerLineColor: "#3a86ff",
   tickerSegmentColor: "#8ab4f8",
@@ -53,6 +61,7 @@ export let cachedSettings = {
 export function setupSettings() {
   const { ColorField } = foundry.data.fields;
 
+  // Combat & Initiative UI
   game.settings.register(MODULE_ID, SETTINGS.collapseTargetList, {
     name: game.i18n.localize(
       `${MODULE_ID}.${SETTINGS.collapseTargetList}.name`,
@@ -153,6 +162,86 @@ export function setupSettings() {
     SETTINGS.vetCombatStart,
   );
 
+  // Stealth mechanics
+
+  const coverChoices = {
+    none: game.i18n.localize(`${MODULE_ID}.${SETTINGS.coverProvider}.disabled`),
+  };
+
+  const toolbeltApi = game.toolbelt?.api;
+  if (toolbeltApi) {
+    const coverEnabled = game.toolbelt?.getToolSetting(
+      "autoCover",
+      "coverEnabled",
+    );
+    if (coverEnabled !== "disabled") {
+      coverChoices.toolbelt = game.i18n.localize(
+        `${MODULE_ID}.${SETTINGS.coverProvider}.toolbelt`,
+      );
+    }
+  }
+
+  const autoCoverApi = game.modules.get("levelsautocover").api;
+  if (autoCoverApi) {
+    coverChoices.autocover = game.i18n.localize(
+      `${MODULE_ID}.${SETTINGS.coverProvider}.autocover`,
+    );
+  }
+
+  function updateCoverProvider() {
+    const provider = cachedSettings.coverProvider;
+    delete cachedSettings.wallCoverApi;
+    delete cachedSettings.creatureCoverApi;
+    switch (provider) {
+      case "toolbelt":
+        {
+          if (!toolbeltApi) break;
+          const coverEnabled = game.toolbelt?.getToolSetting(
+            "autoCover",
+            "coverEnabled",
+          );
+          if (coverEnabled === "disabled") break;
+          const wallCoverApi = toolbeltApi.autoCover?.calculateWallCover;
+          if (typeof wallCoverApi === "function")
+            cachedSettings.wallCoverApi = toolbeltWallCoverApi(wallCoverApi);
+          const creatureCoverApi = toolbeltApi.autoCover?.testCreaturesCover;
+          if (typeof creatureCoverApi === "function") {
+            cachedSettings.creatureCoverApi =
+              toolbeltCreatureCoverApi(creatureCoverApi);
+          }
+        }
+        break;
+      case "autocover":
+        {
+          if (!autoCoverApi) break;
+          const coverApi = autoCoverApi.computeCover;
+          if (typeof coverApi === "function") {
+            cachedSettings.creatureCoverApi =
+              autoCoverCreatureCoverApi(coverApi);
+          }
+        }
+        break;
+    }
+  }
+
+  game.settings.register(MODULE_ID, SETTINGS.coverProvider, {
+    name: game.i18n.localize(`${MODULE_ID}.${SETTINGS.coverProvider}.name`),
+    hint: game.i18n.localize(`${MODULE_ID}.${SETTINGS.coverProvider}.hint`),
+    scope: "world",
+    config: true,
+    type: String,
+    choices: coverChoices,
+    default: cachedSettings.coverProvider,
+    onChange: (newValue) => {
+      cachedSettings.coverProvider = newValue;
+      updateCoverProvider();
+    },
+  });
+  cachedSettings.coverProvider = game.settings.get(
+    MODULE_ID,
+    SETTINGS.coverProvider,
+  );
+
   game.settings.register(MODULE_ID, SETTINGS.hideFromAllies, {
     name: game.i18n.localize(`${MODULE_ID}.${SETTINGS.hideFromAllies}.name`),
     hint: game.i18n.localize(`${MODULE_ID}.${SETTINGS.hideFromAllies}.hint`),
@@ -185,42 +274,20 @@ export function setupSettings() {
     SETTINGS.requireActivity,
   );
 
-  function updateToolbeltApi() {
-    if (cachedSettings.useToolbeltCover) {
-      const toolbeltApi = game.toolbelt?.api;
-      if (toolbeltApi) {
-        const wallCoverApi = toolbeltApi.autoCover?.calculateWallCover;
-        if (typeof wallCoverApi === "function")
-          cachedSettings.wallCoverApi = wallCoverApi;
-        const creatureCoverApi = toolbeltApi.autoCover?.testCreaturesCover;
-        if (typeof creatureCoverApi === "function") {
-          cachedSettings.creatureCoverApi = creatureCoverApi;
-        }
-      }
-    } else {
-      delete cachedSettings.wallCoverApi;
-      delete cachedSettings.creatureCoverApi;
-    }
-    debuglog("updated cachedSettings", cachedSettings);
-  }
-
   game.settings.register(MODULE_ID, SETTINGS.useToolbeltCover, {
     name: game.i18n.localize(`${MODULE_ID}.${SETTINGS.useToolbeltCover}.name`),
     hint: game.i18n.localize(`${MODULE_ID}.${SETTINGS.useToolbeltCover}.hint`),
     scope: "world",
-    config: true,
+    config: false,
     type: Boolean,
     default: cachedSettings.useToolbeltCover,
-    onChange: (newValue) => {
-      cachedSettings.useToolbeltCover = newValue;
-      updateToolbeltApi();
-    },
   });
   cachedSettings.useToolbeltCover = game.settings.get(
     MODULE_ID,
     SETTINGS.useToolbeltCover,
   );
 
+  // Vision & Awareness
   game.settings.register(MODULE_ID, SETTINGS.alerts, {
     name: game.i18n.localize(`${MODULE_ID}.${SETTINGS.alerts}.name`),
     hint: game.i18n.localize(`${MODULE_ID}.${SETTINGS.alerts}.hint`),
@@ -326,7 +393,7 @@ export function setupSettings() {
   cachedSettings.logLevel = game.settings.get(MODULE_ID, SETTINGS.logLevel);
 
   // Update after all settings are read
-  updateToolbeltApi();
+  updateCoverProvider();
 }
 
 export function setupKeybindings() {
@@ -342,7 +409,7 @@ export function setupKeybindings() {
 
 const SETTING_GROUPS = [
   { label: "initiative", before: SETTINGS.collapseTargetList },
-  { label: "stealth", before: SETTINGS.hideFromAllies },
+  { label: "stealth", before: SETTINGS.coverProvider },
   { label: "vision", before: SETTINGS.alerts },
   { label: "debug", before: SETTINGS.logLevel },
 ];
@@ -350,26 +417,6 @@ const SETTING_GROUPS = [
 globalThis.Hooks.on("renderSettingsConfig", (_app, html, _data) => {
   const container = html instanceof HTMLElement ? html : html[0];
   if (!container) return;
-
-  // // In v14, html can be a raw HTMLElement or a jQuery object depending on context,
-  // // but if it's passed as a native HTMLElement (or you extract it via html[0]),
-  // // you can use standard querySelector/createElement.
-  //
-  // for (const section of SETTING_GROUPS) {
-  //   // 1. Create the element using vanilla DOM
-  //   const div = document.createElement("div");
-  //   div.className = "form-group group-header";
-  //   div.innerHTML = game.i18n.localize(`${MODULE_ID}.config.${section.label}`);
-  //
-  //   // 2. Find the target input/element and its parent form-group
-  //   const targetInput = container.querySelector(`[name="${MODULE_ID}.${section.before}"]`);
-  //   const formGroup = targetInput?.closest("div.form-group");
-  //
-  //   // 3. Insert the new header before the target form-group
-  //   if (formGroup && formGroup.parentNode) {
-  //     formGroup.parentNode.insertBefore(div, formGroup);
-  //   }
-  // }
 
   for (const section of SETTING_GROUPS) {
     $("<div>")

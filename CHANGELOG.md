@@ -1,5 +1,9 @@
 ## pending
 
+## 1.8.0
+
+- Add support for the 'AutoCover - Automatic Cover Calculator' module. There is a new game setting for PF2e Stealthy that lets you choose either 'PF2e Toolbelt' or this one as your cover provider. The default is currently set to `disabled`, so you will need to choose one of these in the in the settings to enable cover processing in Stealthy.
+
 ## 1.7.1
 
 - Fix formatting on Edit Stealth card.

@@ -31,6 +31,13 @@
       "name": "Collapse initiative target lists",
       "hint": "Initially collapse target lists when adding them to initiative chat cards."
     },
+    "coverProvider": {
+      "name": "Cover Provider",
+      "hint": "Choose the module you wish to provide cover calculations for PF2e Stealthy, or set it to the default of 'Disabled' if you don't want any automatic cover processing in the stealth rolls. The list of options adapts to the modules you have activated.",
+      "toolbelt": "PF2e Toolbelt",
+      "autocover": "AutoCover - Automatic Cover Calculator",
+      "disabled": "Disabled"
+    },
     "showInitiative": {
       "name": "Display stealth results on initiative card",
       "hint": "Shows target lists and stealth results vs each observer on initiative card when combat is started"

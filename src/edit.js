@@ -20,7 +20,7 @@ import {
 } from "./effects.js";
 import { findCompanionsOnCanvas, findPossibleTargets } from "./combat.js";
 import { refreshEverybody } from "./socket.js";
-import { computeCover } from "./observation-logic.js";
+import { computeCover } from "./cover.js";
 
 export async function editStealth(actingToken) {
   const combat = game?.combat;
