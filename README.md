@@ -36,7 +36,7 @@ PF2e Stealthy:
 This module basically tracks which tokens should be granted an exception to the hidden or undetected conditions carried by *stealthy* actors. It assumes that if a *stealthy* actor has achieved the hidden or undetected condition, it is hidden to all other tokens except for those who are on its specific exception list for its conditions.
 
 > [!NOTE]
-> PF2e Stealthy has an opt-out setting to use the auto-cover results from PF2e Toolbelt if version 3.60+ of that module is installed.
+> PF2e Stealthy has an opt-in setting to use the auto-cover results from either [PF2e Toolbelt](<https://foundryvtt.com/packages/pf2e-toolbelt>) or [AutoCover - Automatic Cover Calculator](<https://foundryvtt.com/packages/levelsautocover>)
 
 The *Stealthy* effect uses a badge to track the baseline stealth of the actor, and grants the hidden and undetected conditions based on the level of the badge. It uses signature predicates to conditionally disable the condition roll options it grants depending on the target of the roll. If the vision hack is enabled, *stealthy* tokens will show on the GM canvas as with a thick cyan border if no tokens are controlled or if the *stealthy* token is undetected to all controlled tokens. Once an actor is *stealthy*, the module's context menu will offer a choice to edit and present a new chat card where the GM can tweak stealth settings as needed.
 

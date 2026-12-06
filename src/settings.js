@@ -25,7 +25,6 @@ export const SETTINGS = {
   alwaysSelected: "alwaysSelected",
   vetCombatStart: "vetCombatStart",
   showInitiative: "showInitiative",
-  useToolbeltCover: "useToolbeltCover",
   coverProvider: "coverProvider",
   undetectedColor: "undetectedColor",
   tickerLineColor: "tickerLineColor",
@@ -50,7 +49,6 @@ export let cachedSettings = {
   alwaysSelected: false,
   vetCombatStart: false,
   showInitiative: true,
-  useToolbeltCover: true,
   coverProvider: "disabled",
   undetectedColor: "#80ffff",
   tickerLineColor: "#3a86ff",
@@ -272,19 +270,6 @@ export function setupSettings() {
   cachedSettings.requireActivity = game.settings.get(
     MODULE_ID,
     SETTINGS.requireActivity,
-  );
-
-  game.settings.register(MODULE_ID, SETTINGS.useToolbeltCover, {
-    name: game.i18n.localize(`${MODULE_ID}.${SETTINGS.useToolbeltCover}.name`),
-    hint: game.i18n.localize(`${MODULE_ID}.${SETTINGS.useToolbeltCover}.hint`),
-    scope: "world",
-    config: false,
-    type: Boolean,
-    default: cachedSettings.useToolbeltCover,
-  });
-  cachedSettings.useToolbeltCover = game.settings.get(
-    MODULE_ID,
-    SETTINGS.useToolbeltCover,
   );
 
   // Vision & Awareness
