@@ -179,7 +179,7 @@ export function setupSettings() {
     }
   }
 
-  const autoCoverApi = game.modules.get("levelsautocover").api;
+  const autoCoverApi = game.modules.get("levelsautocover")?.api;
   if (autoCoverApi) {
     coverChoices.autocover = game.i18n.localize(
       `${MODULE_ID}.${SETTINGS.coverProvider}.autocover`,
